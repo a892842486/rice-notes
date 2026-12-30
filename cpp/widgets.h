@@ -85,7 +85,7 @@ static void ReadUse()
 
 // ---------- weather: MET Norway, CC BY 4.0 (commercial use allowed, credit shown) ----------
 // before releasing, add a contact (email or website) here: their terms ask for one
-static const wchar_t* WeatherAgent = L"RiceNotesCpp/1.0";
+static const wchar_t* WeatherAgent = L"RiceNotesCpp/1.0 github.com/a892842486/rice-notes";
 struct City { const wchar_t* name; const wchar_t* query; };
 static const City Cities[8] = {
     { L"台南", L"lat=22.99&lon=120.21" }, { L"高雄", L"lat=22.63&lon=120.30" },
