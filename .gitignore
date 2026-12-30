@@ -1,0 +1,15 @@
+# 白名單：先全部忽略，只放行原始碼、字型和說明（筆記、背景圖、exe 不會被上傳）
+*
+!/.gitignore
+!/README.md
+!/cpp/
+!/cpp/*.cpp
+!/cpp/*.h
+!/cpp/*.rc
+!/cpp/*.bat
+!/cpp/*.ps1
+!/cpp/*.manifest
+!/fonts/
+!/fonts/*.ttf
+!/fonts/OFL.txt
+!/fonts/README.md
