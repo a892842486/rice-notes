@@ -184,8 +184,8 @@ static int ToolHit(HWND hwnd, int i, POINT client)
         const int top[4] = { 30, 31, 32, 9 };
         return top[std::min(static_cast<int>((X - (W - 112)) / 28), 3)];
     }
-    if (g_plusWnd == hwnd && Y >= 28 && Y < 56 && X >= W - 168 && X < W) // six icons, as on the notes
-        return 50 + PlusAt[std::min(static_cast<int>((X - (W - 168)) / 28), 5)];
+    if (g_plusWnd == hwnd && Y >= 28 && Y < 56 && X >= W - 196 && X < W) // seven icons, as on the notes
+        return 50 + PlusAt[std::min(static_cast<int>((X - (W - 196)) / 28), 6)];
     if (g_toolMore == i && !g_toolPic[i].px.empty() && Y >= 28 && Y < 56 && X >= W - 56 && X < W - 28) return 8;
     float x = (client.x * k - fit.x) / fit.z, y = (client.y * k - fit.y) / fit.z;
     for (auto& [r, code] : Buttons(i))
