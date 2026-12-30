@@ -1,6 +1,6 @@
 # RiceNotes
 
-Windows 桌面便利貼小工具：便利貼、計時、剪貼簿、截圖，一個程式就搞定。
+Windows 桌面便利貼小工具：**免安裝，隨開即用**。便利貼、計時、剪貼簿、截圖，一個程式就搞定，記憶體約 20 MB。
 
 [下載最新版](https://github.com/a892842486/rice-notes/releases/latest)
 
@@ -18,7 +18,7 @@ Windows 桌面便利貼小工具：便利貼、計時、剪貼簿、截圖，一
 ## 安裝
 
 1. 從[最新版本](https://github.com/a892842486/rice-notes/releases/latest)下載 `RiceNotesCpp.exe`。
-2. 直接點兩下就能用，不用另外安裝其他東西。
+2. 免安裝，點兩下就能用。
 3. Windows 若跳出藍色的保護視窗，按「其他資訊」再按「仍要執行」。
 4. 想放進開始功能表，到「設定 → 系統」按「安裝到這台電腦」。
 
