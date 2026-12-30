@@ -4,6 +4,7 @@
 #include <winhttp.h>
 #include <mmdeviceapi.h>
 #include <audioclient.h>
+#include <endpointvolume.h>
 #include <pdh.h>
 #include <pdhmsg.h>
 #include <thread>
@@ -750,6 +751,33 @@ static void ToggleWidget(int i)
     }
     else OpenWidget(i);
     SaveWidgets();
+}
+
+static bool MusicOpen() { return g_widget[2] != nullptr; }
+static void ToggleMusic() { ToggleWidget(2); }
+
+// is anything coming out of the speakers? only the + menu asks, so it works with the widget closed
+static bool MusicPlaying()
+{
+    static IAudioMeterInformation* meter = nullptr;
+    static ULONGLONG made = 0, heard = 0;
+    const ULONGLONG now = GetTickCount64();
+    if (!made || now - made > 3000) // look again now and then: the output device may change
+    {
+        made = now;
+        if (meter) { meter->Release(); meter = nullptr; }
+        CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+        IMMDeviceEnumerator* list = nullptr;
+        IMMDevice* out = nullptr;
+        if (SUCCEEDED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), reinterpret_cast<void**>(&list)))
+            && SUCCEEDED(list->GetDefaultAudioEndpoint(eRender, eConsole, &out)))
+            out->Activate(__uuidof(IAudioMeterInformation), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(&meter));
+        if (out) out->Release();
+        if (list) list->Release();
+    }
+    float peak = 0;
+    if (meter && SUCCEEDED(meter->GetPeakValue(&peak)) && peak > 0.001f) heard = now;
+    return heard && now - heard < 500; // short gaps don't stop the dance
 }
 
 static void StartWidgets()

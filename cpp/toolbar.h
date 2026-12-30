@@ -66,8 +66,8 @@ static HWND g_plusWnd = nullptr; // the window whose + menu is open
 
 static int g_plusOn = 0; // bit k set: the tool behind code 50 + k is open
 // left to right: note, clock, stopwatch, countdown, alarm, pomodoro
-static const int PlusSlot[6] = { 0, 2, 3, 1, 5, 4 }; // where code 50 + k sits
-static const int PlusAt[6] = { 0, 3, 1, 2, 5, 4 };   // which k sits in each place
+static const int PlusSlot[7] = { 0, 2, 3, 1, 6, 4, 5 }; // where code 50 + k sits
+static const int PlusAt[7] = { 0, 3, 1, 2, 5, 6, 4 };   // which k sits in each place
 static int g_plusRun = 0; // bit k set: it is counting (or the alarm is armed): its icon moves
 
 // turn what is drawn next about (x, y); put the returned transform back afterwards
@@ -94,16 +94,22 @@ static void MenuCell(float left, float s, uint32_t color, float alpha)
 }
 static void DrawPlusMenu(float barLeft, float s, int hot)
 {
-    const float left = barLeft + (112 - 168) * s; // six icons, flush with the right edge
-    MenuCard(left, left + 167 * s, s);
-    for (int k = 1; k < 6; k++) // open ones are quietly tinted
+    const float left = barLeft + (112 - 196) * s; // seven icons, flush with the right edge
+    MenuCard(left, left + 195 * s, s);
+    for (int k = 1; k < 7; k++) // open ones are quietly tinted
         if (g_plusOn >> k & 1) MenuCell(left + PlusSlot[k] * 28 * s, s, T().accent[1], 0.18f);
-    if (hot >= 50 && hot <= 55) MenuCell(left + PlusSlot[hot - 50] * 28 * s, s, T().fg, 0.14f);
+    if (hot >= 50 && hot <= 56) MenuCell(left + PlusSlot[hot - 50] * 28 * s, s, T().fg, 0.14f);
     g_brush->SetColor(D2D1::ColorF(Ink()));
     const float y = 42 * s;
     ShapeIcon(left + 14 * s, y, s); // note
     const ULONGLONG now = GetTickCount64();
     auto busy = [](int k) { return (g_plusRun >> k & 1) != 0; };
+    const float rest[4] = { 6, 12, 8, 10 }; // music: four bars, hopping in turn while sound plays
+    for (int b = 0; b < 4; b++)
+    {
+        const float tall = busy(6) ? 4 + 8 * std::abs(std::sin(now / 210.0f + b * 1.3f)) : rest[b];
+        Stroke(left + 154 * s, y, s, -4.5f + 3 * b, 6, -4.5f + 3 * b, 6 - tall);
+    }
     float x = left + 70 * s;        // stopwatch: the hand goes round
     g_rt->DrawEllipse(D2D1::Ellipse({ x, y + s }, 5.5f * s, 5.5f * s), g_brush, 1.3f * s);
     Stroke(x, y, s, -2, -7, 2, -7);
@@ -124,7 +130,7 @@ static void DrawPlusMenu(float barLeft, float s, int hot)
     g_rt->DrawEllipse(D2D1::Ellipse({ x, y }, 6.5f * s, 6.5f * s), g_brush, 1.3f * s);
     Stroke(x, y, s, 0, 0, 0, -4);
     Stroke(x, y, s, 0, 0, 3, 0);
-    x = left + 154 * s;             // pomodoro: a red tomato with a green star of leaves
+    x = left + 182 * s;             // pomodoro: a red tomato with a green star of leaves
     upright = Tilt(busy(4) ? 11 * std::sin(now / 180.0f) : 0, x, y + 3 * s); // it rocks while timing
     g_brush->SetColor(D2D1::ColorF(0xD9594A));
     g_rt->FillEllipse(D2D1::Ellipse({ x - 1.8f * s, y + 1.2f * s }, 5 * s, 5.4f * s), g_brush);
@@ -161,8 +167,8 @@ static int BarHit(HWND hwnd, POINT client)
     auto note = reinterpret_cast<const Note*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
     if (note && note->low && y >= h - 34 && y < h - 6 && x >= (w - 168) / 2 && x < (w + 168) / 2) // 40..45
         return 40 + std::min(static_cast<int>((x - (w - 168) / 2) / 28), 5);
-    if (y >= 28 && y < 56 && g_plusWnd == hwnd && x >= w - 168)
-        return 50 + PlusAt[std::min(static_cast<int>((x - (w - 168)) / 28), 5)];
+    if (y >= 28 && y < 56 && g_plusWnd == hwnd && x >= w - 196)
+        return 50 + PlusAt[std::min(static_cast<int>((x - (w - 196)) / 28), 6)];
     if (y < 28) return x < w - 112 ? -2 : BarTop[std::min(static_cast<int>((x - (w - 112)) / 28), 3)];
     if (!note || !note->more || y >= 56) return -2;
     const int count = note->pic.px.empty() ? 2 : 3;

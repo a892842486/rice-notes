@@ -1,38 +1,44 @@
 static int ToolBusy(); // tools_proc.h
+static bool MusicOpen();   // widgets.h
+static void ToggleMusic(); // widgets.h
+static bool MusicPlaying(); // widgets.h
 
 static void MarkTools() // which of the + menu's tools are open, and which are running
 {
     g_plusRun = ToolBusy();
+    if (MusicPlaying()) g_plusRun |= 1 << 6;
     static const int tool[6] = { -1, 3, 2, 0, 1, 4 };
     g_plusOn = 0;
     for (int k = 1; k < 6; k++)
         if (ToolOn(tool[k])) g_plusOn |= 1 << k;
+    if (MusicOpen()) g_plusOn |= 1 << 6;
 }
 
 static void ToggleBeside(int i); // tools_proc.h
 
-static void PlusPick(int k) // the + menu: 0 note, 1 stopwatch, 2 countdown, 3 clock, 4 pomodoro, 5 alarm
+static void PlusPick(int k) // the + menu: 0 note, 1 stopwatch, 2 countdown, 3 clock, 4 pomodoro, 5 alarm, 6 music
 {
     static const int tool[6] = { -1, 3, 2, 0, 1, 4 };
     if (k == 0) NewNote(Note{});
+    else if (k == 6) ToggleMusic();
     else ToggleBeside(tool[k]);
 }
 
 // label the toolbar icon under the mouse
 static void TipFor(const Note& n, int code)
 {
-    static const wchar_t* plus[6] = { L"新增便利貼", L"碼錶", L"倒數計時", L"時鐘", L"番茄鐘", L"鬧鐘" };
+    static const wchar_t* plus[7] = { L"新增便利貼", L"碼錶", L"倒數計時", L"時鐘", L"番茄鐘", L"鬧鐘", L"音樂跳動" };
     const wchar_t* text = code == 0 ? L"新增與小工具" : code == 1 ? L"顏色" : code == 3 ? (n.pin ? L"取消置頂" : L"置頂")
         : code == 4 ? L"刪除" : code == 5 ? L"隱藏" : code == 6 ? L"更多" : code == 7 ? L"移除圖片"
-        : code >= 50 && code <= 55 ? plus[code - 50] : nullptr;
+        : code >= 50 && code <= 56 ? plus[code - 50] : nullptr;
     if (!text) { HideTip(); return; }
-    const std::wstring label = std::wstring(text) + (code >= 51 && code <= 55 && (g_plusOn >> (code - 50) & 1) ? L"（開）" : L"");
+    const std::wstring label = std::wstring(text) + (code >= 51 && code <= 56 && (g_plusOn >> (code - 50) & 1) ? L"（開）" : L"");
     RECT rc;
     GetClientRect(n.hwnd, &rc);
     float s = GetDpiForWindow(n.hwnd) / 96.0f;
     s *= BarZoom(rc.right / s);
     float x = 0, y = 28; // from the right edge, and the icon's lower edge
-    if (code >= 50) { x = static_cast<float>(168 - 28 * PlusSlot[code - 50] - 14); y = 56; }
+    if (code >= 50) { x = static_cast<float>(196 - 28 * PlusSlot[code - 50] - 14); y = 56; }
     else
     {
         for (int i = 0; i < 4; i++)
@@ -500,7 +506,9 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             else
             {
                 MarkTools();
-                if (g_plusRun) Paint(*n);
+                static int moving = 0;
+                if (g_plusRun || moving) Paint(*n); // one more paint so the icons settle
+                moving = g_plusRun;
             }
             return 0;
         }
