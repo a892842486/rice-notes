@@ -403,6 +403,32 @@ static void DropLifted(const std::vector<HWND>& ours)
 }
 
 static void CALLBACK StayOnDesktop(HWND, UINT, UINT_PTR, DWORD);
+
+// Windows 10 can keep the text of a window that has since been hidden inside another's frost:
+// when one goes away, switch the others' blur off and, a moment later, on again
+static void RefreshFrost(const std::vector<HWND>& all)
+{
+    static std::vector<HWND> shown, off;
+    static ULONGLONG since = 0;
+    GUITHREADINFO gui{ sizeof(gui) };
+    if (GetGUIThreadInfo(GetCurrentThreadId(), &gui) && (gui.flags & GUI_INMOVESIZE)) return;
+    if (!off.empty() && GetTickCount64() - since >= 100) // the screen has been redrawn without it
+    {
+        for (HWND h : off)
+            if (IsWindow(h)) Blur(h, 3);
+        off.clear();
+    }
+    std::vector<HWND> now;
+    for (HWND h : all)
+        if (IsWindowVisible(h)) now.push_back(h);
+    const bool gone = std::any_of(shown.begin(), shown.end(),
+        [&](HWND h) { return std::find(now.begin(), now.end(), h) == now.end(); });
+    shown = now;
+    if (!gone) return;
+    for (HWND h : now) Blur(h, 0);
+    off = now;
+    since = GetTickCount64();
+}
 // bring the notes back the moment the desktop takes over, not at the next 150ms tick (less flicker)
 static void CALLBACK FrontChanged(HWINEVENTHOOK, DWORD, HWND, LONG, LONG, DWORD, DWORD)
 {
@@ -420,6 +446,7 @@ static void CALLBACK StayOnDesktop(HWND, UINT, UINT_PTR, DWORD)
     std::vector<HWND> all = ToolWindows();
     for (auto& n : g_notes) all.push_back(n->hwnd);
     DropLifted(all);
+    RefreshFrost(all);
     // lift them all as soon as the desktop shows, so a later click on it has nothing to cover
     const bool showing = DesktopShowing(all);
     for (HWND h : all)
